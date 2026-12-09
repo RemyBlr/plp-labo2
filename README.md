@@ -64,6 +64,11 @@ primary   = integer
           | "(", expression, ")" ;
 
 arguments    = expression, { ",", expression } ;
+
+identifier   = letter, { letter | digit | "_" } ;
+integer      = digit, { digit } ;
+string       = '"', { character - '"' | "\", ( '"' | "\" | "n" ) }, '"' ;
+comment      = "//", { character - newline } ;
 ```
 
 ## Typage
