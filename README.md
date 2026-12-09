@@ -19,27 +19,52 @@ Les identifiants commencent par une lettre et peuvent contenir des lettres, des 
 Les entiers sont des suites de chiffres et les chaînes s'écrivent entre guillemets droits.
 
 ```
-program     = { declaration | statement } ;
-declaration = inventory | recipe | function ;
+program     = { statement | statement } ;
+statement = inventory | recipe | function ;
 
 inventory   = "inventory", "[", resource, { ",", resource }, "]", "." ;
 resource    = identifier, ":", integer ;
 
 recipe      = "recipe", identifier, "[", materials, "=>", materials, "]", "." ;
 materials   = integer, identifier, { "+", integer, identifier } ;
+ingredient  = integer, identifier ;
 
 function    = "def", identifier, "[", [ parameters ], "]", "=>", expression, "." ;
 parameters  = identifier, { ",", identifier } ;
 
-expression  = ...
-comparison  = ...
-```
+statement  = let_stmt | assign_stmt | print_stmt | craft_stmt | if_stmt | times_stmt | while_stmt ;
+let_stmt     = "let", identifier, "<-", expression, "." ;
+assign_stmt  = identifier, "<-", expression, "." ;
+print_stmt   = "print", expression, "." ;
+craft_stmt   = "craft", identifier, "." ;
 
-- `?` est la condition (`:` introduit le bloc sinon)
-- `[n] times` répète un bloc n fois,
-- `let` déclare une variable
-- `<-` donne une nouvelle valeur à la variable
-- `.` pour terminer une déclaration
+if_stmt      = "?", expression, block, [ ":", ( block | if_stmt ) ] ;
+times_stmt   = "[", expression, "]", "times", block ;
+while_stmt   = "while", expression, block ;
+
+block        = "{", { statement }, "}" ;
+
+expression   = or_expr, [ "?", expression, ":", expression ] ;
+or_expr     = and_expr, { "or", and_expr } ;
+and_expr    = not_expr, { "and", not_expr } ;
+not_expr    = "not", not_expr | comparison ;
+
+comparison   = additive, [ op_comp, additive ] ;
+op_comp      = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
+additive     = multiplicative, { ( "+" | "-" ), multiplicative } ;
+multiplicative = primary, { ( "*" | "/" | "%" ), primary } ;
+
+primary   = integer
+          | string
+          | "true" | "false"
+          | "#", identifier
+          | "ready", "(", identifier, ")"
+          | identifier, "(", [ arguments ], ")"
+          | identifier
+          | "(", expression, ")" ;
+
+arguments    = expression, { ",", expression } ;
+```
 
 ## Typage
 
